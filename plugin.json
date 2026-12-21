@@ -101,7 +101,8 @@
           ]
         },
         "commerce": false,
-        "commerce_description": "This plugin helps producers manage their beat catalog, music video templates, and store analytics on Traktrain; it does not process checkout payments or transfer funds inside ChatGPT."
+        "commerce_description": "This plugin helps producers manage their beat catalog, music video templates, and store analytics on Traktrain; it does not process checkout payments or transfer funds inside ChatGPT.",
+        "demo_recording_url": "https://raw.githubusercontent.com/traktrain/traktrain-agent/main/docs/traktrain-chatgpt-plugin-demo.mp4"
       },
       "publication": {
         "release_notes": "Initial public release of the official TRAKTRAIN plugin with 40 studio, music video (rExport), Creator Membership, and analytics tools plus two bundled producer skills."
