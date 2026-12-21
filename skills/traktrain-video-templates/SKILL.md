@@ -1,6 +1,6 @@
 ---
-name: rexport-programmable-templates
-description: Author, validate, preview, and publish universal programmable HTML/CSS/JS/WebGL video templates for Traktrain rExport using window.REXPORT and Traktrain MCP.
+name: traktrain-video-templates
+description: Author, validate, preview, and publish universal programmable HTML/CSS/JS/WebGL2 audio-reactive music video templates for Traktrain rExport using window.REXPORT and Traktrain MCP.
 ---
 
 # Traktrain rExport — Programmable Templates Skill (`window.REXPORT` v1)

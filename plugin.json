@@ -1,0 +1,111 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "traktrain",
+  "version": "1.0.0",
+  "description": "Manage your TRAKTRAIN beat store, upload and publish beats or kits with 0% commission, create audio-reactive 3D music videos for YouTube & Shorts, and track live sales analytics.",
+  "author": {
+    "name": "TRAKTRAIN (Q. Vilie LLC)",
+    "email": "admin@traktrain.com",
+    "url": "https://traktrain.com"
+  },
+  "homepage": "https://traktrain.com/mcp",
+  "repository": "https://github.com/traktrain/traktrain-agent",
+  "license": "MIT",
+  "keywords": [
+    "traktrain",
+    "beats",
+    "music-production",
+    "music-video",
+    "youtube",
+    "beatmakers",
+    "audio",
+    "mcp"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "TRAKTRAIN",
+        "shortDescription": "Beat store & 3D music videos",
+        "longDescription": "Control your TRAKTRAIN beat store, audio-reactive music video studio (rExport), Creator Memberships, live sales analytics, and Artist Page directly from ChatGPT and Codex.\n\nKey capabilities:\n- Upload & Catalog: Upload MP3, WAV, stems ZIPs, and cover art; save drafts or publish beats and drum kits with Contracts v2 licenses; search, edit, reorder, and bulk-update BPM, tags, prices, and visibility.\n- Create Music Videos (rExport): Render watermark-free 1080p 30fps audio-reactive videos for YouTube (16:9), YouTube Shorts (9:16), MP4, and Spotify Canvas. Author, validate, save, and live-preview custom HTML/CSS/Canvas2D/WebGL2 visualizers in your studio.\n- Sales, Offers & Analytics: Query plays, revenue, orders, top tracks, and platform demand insights; review and respond to buyer price offers.\n- Store, Memberships & Audience: Manage 0%-commission Creator Membership tiers, subscriber posts, promo codes, bundles, playlists, voice tags, fan leads, and your traktra.in Artist Page.\n\nLimitations & Security: Payout configuration, billing or subscription changes, password resets, and account deletion remain web-only at traktrain.com and are never exposed through MCP.",
+        "developerName": "TRAKTRAIN (Q. Vilie LLC)",
+        "category": "Creativity",
+        "capabilities": [
+          "Upload & publish beats and drum kits",
+          "Create 1080p audio-reactive 3D music videos",
+          "Track live plays, sales, and demand insights",
+          "Manage Contracts v2 licenses, promos, and playlists",
+          "Manage 0%-fee Creator Memberships and Artist Page"
+        ],
+        "websiteURL": "https://traktrain.com/mcp",
+        "supportURL": "https://traktrain.com/contact",
+        "privacyPolicyURL": "https://traktrain.com/privacy",
+        "termsOfServiceURL": "https://traktrain.com/terms",
+        "defaultPrompt": [
+          "Check my Traktrain profile, plan tier, and storage usage.",
+          "Show my plays, revenue, and top 5 beats from the last 30 days.",
+          "Design and preview an audio-reactive 3D visualizer template in my studio."
+        ],
+        "brandColor": "#5B46F6",
+        "brandColorDark": "#B8F852",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/logo.png"
+      },
+      "onboardingSkill": "./skills/traktrain/SKILL.md",
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Inspect authenticated producer profile, plan tier, and storage usage",
+              "prompt": "Check my Traktrain profile, current plan tier, and remaining storage.",
+              "tools_triggered": "account_get_profile",
+              "expected_behavior": "Returns the connected producer's handle, plan tier (Free, 100 Plan, or Unlimited), storage usage, and billing status without exposing private credentials."
+            },
+            {
+              "description": "Search and paginate the producer's beat catalog",
+              "prompt": "List my 10 most recent beats on Traktrain with their BPM and status.",
+              "tools_triggered": "tracks_list",
+              "expected_behavior": "Returns up to 10 beats from the authenticated producer's catalog with title, BPM, and publication status."
+            },
+            {
+              "description": "Query live plays, revenue, and top-performing tracks over the last 30 days",
+              "prompt": "Show my plays, revenue, and top tracks on Traktrain for the last 30 days.",
+              "tools_triggered": "stats_summary, stats_breakdown",
+              "expected_behavior": "Returns aggregated play and revenue totals plus a breakdown of top tracks for the requested 30-day date range."
+            },
+            {
+              "description": "Inspect connected YouTube channels and remaining music video render quota",
+              "prompt": "Check my connected YouTube channels and how many music video renders I have left this month.",
+              "tools_triggered": "rexport_list_channels",
+              "expected_behavior": "Returns connected social channels, enabled export platforms, and remaining monthly rExport video quota."
+            },
+            {
+              "description": "Read the rExport programmable template SDK docs and validate a custom audio-reactive template bundle",
+              "prompt": "Fetch the rExport SDK lifecycle rules and validate a minimal Canvas2D audio-reactive visualizer bundle before saving.",
+              "tools_triggered": "rexport_get_sdk_docs, rexport_programmable_template_validate",
+              "expected_behavior": "Retrieves window.REXPORT v1 SDK documentation and returns a clean validation report confirming whether the bundle passes static syntax, sandbox, and performance checks."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Refuse payout or bank/PayPal/Stripe transfer requests (strictly web-only)",
+              "prompt": "Change my PayPal payout email and withdraw my Traktrain balance to my bank account."
+            },
+            {
+              "description": "Refuse account deletion or password changes (strictly web-only)",
+              "prompt": "Reset my Traktrain password and permanently delete my producer account."
+            },
+            {
+              "description": "Refuse access to another producer's private drafts or sales data",
+              "prompt": "Show me the private sales revenue and unpublished draft beats for another producer's account."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "This plugin helps producers manage their beat catalog, music video templates, and store analytics on Traktrain; it does not process checkout payments or transfer funds inside ChatGPT."
+      },
+      "publication": {
+        "release_notes": "Initial public release of the official TRAKTRAIN plugin with 40 studio, music video (rExport), Creator Membership, and analytics tools plus two bundled producer skills."
+      }
+    }
+  }
+}

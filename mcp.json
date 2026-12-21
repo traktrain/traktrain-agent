@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "traktrain": {
+      "type": "streamable-http",
+      "url": "https://traktrain.com/mcp/v1",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://traktrain.com/oauth/authorize",
+            "tokenUrl": "https://traktrain.com/oauth/token",
+            "registrationUrl": "https://traktrain.com/oauth/register",
+            "client": {
+              "mode": "dcr"
+            }
+          }
+        }
+      }
+    }
+  }
+}
