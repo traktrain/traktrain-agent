@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.traktrain/mcp",
+  "title": "Traktrain MCP",
+  "description": "0%-fee beat store, 1080p 3D music videos for YouTube & Shorts, memberships & live sales analytics.",
+  "websiteUrl": "https://traktrain.com/mcp",
+  "repository": {
+    "url": "https://github.com/traktrain/traktrain-agent",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://traktrain.com/mcp/v1"
+    }
+  ]
+}

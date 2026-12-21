@@ -1,0 +1,38 @@
+{
+  "name": "traktrain",
+  "version": "1.0.0",
+  "description": "CLI and AI agent skills for TRAKTRAIN MCP — manage beat stores, 0%-fee sales, and 1080p audio-reactive music videos from your terminal or AI assistant.",
+  "type": "module",
+  "bin": {
+    "traktrain": "./bin/traktrain.mjs"
+  },
+  "files": [
+    "bin/",
+    "skills/",
+    "server.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "traktrain",
+    "mcp",
+    "model-context-protocol",
+    "beats",
+    "music-video",
+    "beatmakers",
+    "ai-agent",
+    "claude",
+    "chatgpt",
+    "cursor",
+    "codex"
+  ],
+  "homepage": "https://traktrain.com/mcp",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/traktrain/traktrain-agent.git"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}
