@@ -13,7 +13,7 @@ Use this skill whenever the user wants to manage their **TRAKTRAIN** catalog, up
 - **Discovery server card:** `https://traktrain.com/.well-known/mcp/server-card.json`
 - **Auth modes:**
   1. **OAuth 2.1 with PKCE + DCR** (`https://traktrain.com/.well-known/oauth-protected-resource`) — 1-click connect in ChatGPT and Claude.ai.
-  2. **Bearer API key** (`Authorization: Bearer trk_live_...`) — generated at `https://traktrain.com/studio/settings/api-mcp`.
+  2. **Bearer API key** (`Authorization: Bearer YOUR_API_KEY`) — generated at `https://traktrain.com/studio/settings/api-mcp`.
 - **Scopes:** `read`, `tracks:write`, `rexport:write`, `store:write`.
 - **Web-only actions (never available in MCP):** payout account configuration, billing changes, password resets, account deletion.
 

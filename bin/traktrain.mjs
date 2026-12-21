@@ -62,7 +62,7 @@ async function cmdTools(asJson) {
 }
 
 function cmdConfig(client) {
-  const key = process.env.TRAKTRAIN_API_KEY || "trk_live_YOUR_API_KEY";
+  const key = process.env.TRAKTRAIN_API_KEY || "YOUR_API_KEY";
   switch (client) {
     case "claude-code":
       console.log(

@@ -23,12 +23,12 @@ No manual API key copying required.
 
 ## 2. Connect with API Key (Claude Code, Cursor, Codex, Windsurf)
 
-Generate a scoped API key (`trk_live_...`) in **[Studio Settings → API & MCP](https://traktrain.com/studio/settings/api-mcp)** (`read`, `tracks:write`, `rexport:write`, `store:write`).
+Generate a scoped API key in **[Studio Settings → API & MCP](https://traktrain.com/studio/settings/api-mcp)** (`read`, `tracks:write`, `rexport:write`, `store:write`).
 
 ### Claude Code
 ```bash
 claude mcp add --transport http traktrain https://traktrain.com/mcp/v1 \
-  --header "Authorization: Bearer trk_live_YOUR_API_KEY"
+  --header "Authorization: Bearer YOUR_API_KEY"
 ```
 
 ### Cursor / Windsurf / Generic Remote MCP JSON
@@ -38,7 +38,7 @@ claude mcp add --transport http traktrain https://traktrain.com/mcp/v1 \
     "traktrain": {
       "url": "https://traktrain.com/mcp/v1",
       "headers": {
-        "Authorization": "Bearer trk_live_YOUR_API_KEY"
+        "Authorization": "Bearer YOUR_API_KEY"
       }
     }
   }
