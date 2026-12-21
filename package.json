@@ -27,11 +27,18 @@
     "codex"
   ],
   "homepage": "https://traktrain.com/mcp",
+  "author": "TRAKTRAIN <admin@traktrain.com>",
+  "bugs": {
+    "url": "https://github.com/traktrain/traktrain-agent/issues"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/traktrain/traktrain-agent.git"
   },
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "engines": {
     "node": ">=18"
   }

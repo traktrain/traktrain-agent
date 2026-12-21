@@ -1,17 +1,29 @@
 #!/usr/bin/env node
 
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const pkg = JSON.parse(readFileSync(join(__dirname, "..", "package.json"), "utf8"));
+const CLI_VERSION = pkg.version || "1.0.0";
+
 const SERVER_CARD_URL = "https://traktrain.com/.well-known/mcp/server-card.json";
 const MCP_ENDPOINT = "https://traktrain.com/mcp/v1";
 const API_KEY_SETTINGS_URL = "https://traktrain.com/studio/settings/api-mcp";
 
 function printHelp() {
-  console.log(`traktrain — CLI helper for TRAKTRAIN MCP (${MCP_ENDPOINT})
+  console.log(`traktrain v${CLI_VERSION} — CLI helper for TRAKTRAIN MCP (${MCP_ENDPOINT})
 
 Usage:
   traktrain status                  Check live Traktrain MCP endpoint & server card
   traktrain tools [--json]          List all live Traktrain MCP tools by category
   traktrain config [--client NAME]  Print MCP setup snippet (claude-code|cursor|codex|claude-desktop|generic)
+  traktrain --version               Print CLI version
   traktrain help                    Show this help message
+
+Agent Skills:
+  npx skills add traktrain/traktrain-agent
 
 Docs: https://traktrain.com/mcp/docs
 Keys: ${API_KEY_SETTINGS_URL}`);
@@ -102,7 +114,11 @@ const args = process.argv.slice(2);
 const cmd = args[0] || "help";
 
 try {
-  if (cmd === "status") {
+  if (cmd === "--version" || cmd === "-v" || cmd === "version") {
+    console.log(CLI_VERSION);
+  } else if (cmd === "--help" || cmd === "-h" || cmd === "help") {
+    printHelp();
+  } else if (cmd === "status") {
     await cmdStatus();
   } else if (cmd === "tools") {
     await cmdTools(args.includes("--json"));
@@ -111,7 +127,9 @@ try {
     const client = idx >= 0 ? args[idx + 1] : "generic";
     cmdConfig(client);
   } else {
+    console.error(`Unknown command: ${cmd}\n`);
     printHelp();
+    process.exit(1);
   }
 } catch (err) {
   console.error(err instanceof Error ? err.message : String(err));
