@@ -1,11 +1,13 @@
 ---
 name: traktrain-video-templates
-description: Author, validate, preview, and publish universal programmable HTML/CSS/JS/WebGL2 audio-reactive music video templates for Traktrain rExport using window.REXPORT and Traktrain MCP.
+description: Author, validate, preview, and publish universal programmable HTML/CSS/JS/WebGL2 audio-reactive music video templates for Traktrain Video Studio (Create Music Videos) using window.REXPORT and Traktrain MCP.
 ---
 
-# Traktrain rExport — Programmable Templates Skill (`window.REXPORT` v1)
+# Traktrain Video Studio — Programmable Templates Guide (`window.REXPORT` v1)
 
-Build completely arbitrary audio-reactive music videos for Traktrain rExport using Canvas2D, WebGL2 / GLSL shaders, custom fonts from any HTTPS URL, up to 10 synchronized videos, or freeform HTML + CSS layouts.
+Build completely arbitrary audio-reactive music videos for Traktrain Video Studio (Create Music Videos) using Canvas2D, WebGL2 / GLSL shaders, custom fonts from any HTTPS URL, up to 10 synchronized videos, or freeform HTML + CSS layouts.
+
+When speaking to users, always call this product **Traktrain Video Studio** or **Create Music Videos** (never "rExport").
 
 Every template is a single portable JSON bundle (`ProgrammableTemplateBundle`, `schemaVersion: 1`, max 256 KB) that executes deterministically inside Traktrain's zero-trust browser preview sandbox and server headless renderer.
 
@@ -42,14 +44,26 @@ interface ProgrammableTemplateBundle {
   };
   params?: Record<
     string,
-    | { type: "number"; label: string; min: number; max: number; step?: number; default: number }
-    | { type: "color"; label: string; default: string }       // #RRGGBB
-    | { type: "string"; label: string; default: string }      // supports {{title}}, {{artist}}, {{bpm}}, {{genre}}, {{hook}}, {{url}}, {{tags}}; Studio automatically prefills the active track's live values in the customization input while keeping the saved default token reusable across all tracks
-    | { type: "boolean"; label: string; default: boolean }
-    | { type: "media"; label: string; mediaKind?: "any" | "image" | "video"; default?: null | "cover" | "primary" | `recent:${number}` | `https://${string}` }
+    (
+      | { type: "number"; label: string; min: number; max: number; step?: number; default: number }
+      | { type: "color"; label: string; default: string }       // #RRGGBB
+      | { type: "string"; label: string; default: string }      // supports {{title}}, {{artist}}, {{bpm}}, {{genre}}, {{hook}}, {{url}}, {{tags}}; Studio prefills live track values while keeping the saved default token reusable
+      | { type: "boolean"; label: string; default: boolean }    // renders a clean toggle switch
+      | { type: "select"; label: string; options: Array<string | { value: string; label: string }>; default: string; display?: "segmented" | "dropdown" } // renders <Segmented> (2-4 short options) or <SelectField> dropdown
+      | { type: "media"; label: string; mediaKind?: "any" | "image" | "video"; aspectRatio?: number | "1:1" | "16:9" | "9:16" | "4:3" | "3:4" | "4:5"; default?: null | "cover" | "primary" | `recent:${number}` | `https://${string}` }
+    ) & {
+      tab?: string;                                             // Recommended for 5+ params: group into 2-4 tabs ("Cover & BG", "Visualizer", "Text") matching built-in Cover Stage UI
+      section?: string;                                         // Optional 2nd-level sub-tabs inside a tab (e.g. "Track Cover" | "Room & Light") when mixing a media crop slot with 3+ scene controls
+      when?: { param: string; equals?: string | number | boolean | null; notEquals?: string | number | boolean | null; in?: Array<string | number | boolean | null> }; // Conditional visibility
+    }
   >;
 }
 ```
+
+### Customization UI Standard (Cover Stage Pattern — RECOMMENDED)
+- **Organize 5+ params into 2–3 tabs via `tab` (and optional `section` sub-tabs):** default to `"Cover & BG"` (with `section: "Track Cover"` for the media crop slot and `section: "Background"` / `"Room & Light"` for scene controls when both exist), `"Visualizer"` (audio-reactive style, motion/spin, reactivity), and `"Text"` (title/artist `"{{title}}"` / `"{{artist}}"`, size, color, offset). Templates with 2+ distinct `tab` values automatically get the native Cover Stage tab bar and calm single-column layout in Studio.
+- **Never encode discrete modes or booleans as `number` sliders:** use `type: "select"` (rendered as `<Segmented>` pills for 2–4 options or a dropdown for 5+) instead of `"Layout (0 center / 1 left / 2 right)"`, and `type: "boolean"` instead of `"Cover BG (0 off / 1 on)"`.
+- **Hide irrelevant sub-controls with `when`:** e.g. attach `when: { param: "bgMode", in: ["cover", "media"] }` to `backdropBlur` and `backdropDim` so they only appear when a background image/cover is active.
 
 ### Hard Sandbox Rules (CRITICAL)
 - **Zero network inside the sandbox** (`connect-src 'none'` in browser, `--network=none` on server). NEVER call `fetch()`, `XMLHttpRequest`, `eval()`, `new Function()`, `localStorage`, `document.cookie`, or load remote `<img>` / `@import` URLs inside template code or CSS.
@@ -57,7 +71,16 @@ interface ProgrammableTemplateBundle {
   - Fonts are pre-loaded into `document.fonts` via `new FontFace(family, arrayBuffer)` — use `font-family: "YourFamily"` directly in Canvas2D or CSS.
   - Images appear in `state.media.images[id]`.
   - Videos appear in `state.media.videos[i].source` (standard `CanvasImageSource` usable with both `ctx.drawImage(video.source, ...)` and `gl.texImage2D(..., video.source)`).
-  - Media params appear in BOTH `state.media.params.<key>` and `state.params.<key>` as `{ kind: "image" | "video", source, url, width, height, duration, currentTime } | null`. In HTML templates, use `<img data-rexport-media="<key>">` or `<video data-rexport-media="<key>">` for automatic binding.
+  - Media params appear in BOTH `state.media.params.<key>` and `state.params.<key>` as `{ kind: "image" | "video", source, url, width, height, duration, currentTime, crop: { offsetX, offsetY, zoom } } | null`. `crop` holds non-destructive placement values (`offsetX` in `[-1, 1]` default `0`, `offsetY` in `[-1, 1]` default `0`, `zoom` in `[1, 3]` default `1`). Optional `aspectRatio` shapes the Studio crop frame (defaults to `1:1` square). **CRITICAL for Studio Zoom & Pan:** in Canvas 2D ALWAYS draw via `helpers.drawCoverFit(ctx, media.params.<key>, dx, dy, dw, dh)` (or pass `entry.crop` as the 7th arg) instead of raw `ctx.drawImage(entry.source, ...)`, AND include `crop.offsetX|crop.offsetY|crop.zoom` in any offscreen canvas or WebGL2 texture cache key so live zoom/reposition repaints immediately! In HTML templates, `<img data-rexport-media="<key>">` / `<video data-rexport-media="<key>">` applies crop automatically.
+  - WebGL2 cover-fit UV math with `crop`:
+    ```glsl
+    vec2 coverScale = (srcAspect > dstAspect)
+      ? vec2(dstAspect / srcAspect, 1.0)
+      : vec2(1.0, srcAspect / dstAspect);
+    vec2 uvSpan = coverScale / max(1.0, crop.zoom);
+    vec2 uvMin = 0.5 * (1.0 - uvSpan) * (1.0 + vec2(crop.offsetX, crop.offsetY));
+    vec2 sampleUv = uvMin + dstUv * uvSpan;
+    ```
 - **GLSL ES 300 rule:** `#version 300 es` MUST start at line 1, column 0 (no leading newline or spaces). Use `in`/`out`, `texture()`, and `out vec4 fragColor;` — never legacy GLSL 100 `gl_FragColor`, `texture2D`, `attribute`, or `varying`.
 - **Stay deterministic:** Do not rely on wall-clock timers (`setInterval`, `requestAnimationFrame`). Compute every visual purely from `state.frame`, `state.time`, `state.audio`, and `helpers.rng(seed)`.
 - **Support both 16:9 (1920x1080) and 9:16 (1080x1920):** Read `state.width` and `state.height` dynamically on every `render(state)` call rather than hardcoding pixel coordinates.
@@ -110,7 +133,7 @@ window.REXPORT.register({
 - `helpers.lerp(a, b, t)`, `helpers.clamp(v, min, max)`, `helpers.smoothstep(edge0, edge1, x)`
 - `helpers.interpolate(value, inputRange, outputRange, opts?)` -> piecewise linear interpolation (clamped by default)
 - `helpers.interpolateText(str, meta?, params?)` -> replaces `{{title}}`, `{{artist}}`, `{{bpm}}`, `{{genre}}`, `{{hook}}`, `{{url}}`, `{{tags}}` AND any declared `{{paramKey}}` from `params` (defaults to active track `meta` and `params`). Setting a string param's `default` to `"{{title}}"` or `"{{artist}} · {{bpm}} BPM"` automatically prefills the Studio customization text box with the active track's actual title, artist, BPM, etc. while keeping the saved template reusable across all tracks.
-- `helpers.drawCoverFit(ctx, src, dx, dy, dw, dh)` -> draws any `ImageBitmap` / `HTMLImageElement` / `HTMLVideoElement` with `object-fit: cover` cropping
+- `helpers.drawCoverFit(ctx, srcOrEntry, dx, dy, dw, dh, crop?)` -> draws any `ImageBitmap` / `HTMLImageElement` / `HTMLVideoElement` (or `media.params.<key>` entry) with `object-fit: cover` cropping; automatically honors normalized `crop: { offsetX, offsetY, zoom }` when attached to the media param entry or passed explicitly
 - `helpers.compileProgram(gl, vertSrc, fragSrc)` -> compiles & links WebGL2/WebGL1 shader program with clear diagnostics
 - `helpers.updateAudioTexture(gl, tex, audio)` -> uploads a **Shadertoy-compatible `512x2` texture** (row 0 `y=0.25` = FFT, row 1 `y=0.75` = waveform)
 
@@ -127,9 +150,9 @@ When connected to Traktrain MCP (`https://traktrain.com/mcp/v1`), follow the rec
    - Call `rexport_media_manage({ action: "recent_list" })` to get the creator's uploaded clips (`recent:<id>` IDs for split-screen / background videos).
    - Call `rexport_programmable_templates_list()` to browse private and community templates. Multi-template list responses default to **`includeSource: false`** (returning compact metadata, `params`, and byte sizes without huge source blobs). Pass `{ templateId: <id> }` (or `{ id: <id> }`) to fetch a single template's full source code (`includeSource: true` by default), or pass `{ includeSource: true }` explicitly on list calls.
 3. **Validate BEFORE saving:**
-   - Call `rexport_programmable_template_validate({ bundle })` to run the static pre-save linter. It catches JS syntax errors (with exact line/column), missing `window.REXPORT.register` / `render`, GLSL ES 300 issues (leading whitespace before `#version 300 es`, legacy `gl_FragColor` / `texture2D` / `attribute` / `varying`, unbalanced braces), invalid params, blocked sandbox APIs, SSRF asset URLs, >256 KB bundles, and non-blocking 60fps performance warnings.
+   - Call `rexport_programmable_template_validate({ bundle })` to run the static pre-save linter. It catches JS syntax errors (with exact line/column), missing `window.REXPORT.register` / `render`, GLSL ES 300 issues (leading whitespace before `#version 300 es`, legacy `gl_FragColor` / `texture2D` / `attribute` / `varying`, unbalanced braces), invalid params, blocked sandbox APIs, SSRF asset URLs, >256 KB bundles, ignored media crop warnings (`MEDIA_PARAM_CROP_IGNORED`), and non-blocking 60fps performance warnings.
 4. **Create, update, or fork a programmable template:**
-   - Call `rexport_programmable_template_save({ action: "create" | "update" | "fork" | "delete", ... })` — returns compact metadata (`includeSource: false` by default; pass `includeSource: true` to echo full source), attaches validation diagnostics, and automatically live-reloads the user's open rExport Studio tab.
+   - Call `rexport_programmable_template_save({ action: "create" | "update" | "fork" | "delete", ... })` — returns compact metadata (`includeSource: false` by default; pass `includeSource: true` to echo full source), attaches validation diagnostics, and automatically live-reloads the user's open Video Studio tab.
 5. **Inspect live browser preview:**
    - Call `rexport_programmable_template_preview({ templateId, waitForFreshSeconds? })` to receive an instant live JPEG/WebP screenshot + rolling FPS + WebGL2 renderer + any runtime JS/GLSL `sandboxError` or `consoleErrors` captured from the user's open Studio tab (waits up to 8s by default, configurable 0–12s, zero server GPU load). Fix any issue → validate → save → preview again.
 6. **Render or publish with the template:**

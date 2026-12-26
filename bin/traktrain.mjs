@@ -18,7 +18,7 @@ function printHelp() {
 Usage:
   traktrain status                  Check live Traktrain MCP endpoint & server card
   traktrain tools [--json]          List all live Traktrain MCP tools by category
-  traktrain config [--client NAME]  Print MCP setup snippet (claude-code|cursor|codex|claude-desktop|generic)
+  traktrain config [--client NAME]  Print MCP setup snippet (chatgpt|claude|muse|claude-code|codex|cursor|openai-api|claude-desktop|generic)
   traktrain --version               Print CLI version
   traktrain help                    Show this help message
 
@@ -45,7 +45,7 @@ async function cmdStatus() {
   console.log(`Endpoint: ${card.transport?.endpoint ?? MCP_ENDPOINT} (${card.transport?.type ?? "streamable-http"})`);
   console.log(`Protocol: ${card.protocolVersion}`);
   console.log(`Tools:    ${Array.isArray(card.tools) ? card.tools.length : 0}`);
-  console.log(`Auth:     OAuth 2.1 DCR (1-click ChatGPT/Claude) or Bearer API key`);
+  console.log(`Auth:     OAuth 2.1 DCR (ChatGPT, Claude, Muse, Cursor) or Bearer API key`);
   console.log(`Keys URL: ${API_KEY_SETTINGS_URL}`);
 }
 
@@ -76,6 +76,21 @@ async function cmdTools(asJson) {
 function cmdConfig(client) {
   const key = process.env.TRAKTRAIN_API_KEY || "YOUR_API_KEY";
   switch (client) {
+    case "chatgpt":
+      console.log(
+        `ChatGPT Plugins (https://chatgpt.com/plugins):\n1. Click Add -> Add custom MCP server\n2. Paste ${MCP_ENDPOINT} in Connection (keep Server URL) and keep Authentication: OAuth\n3. Click Create as a plugin and sign in with Traktrain`,
+      );
+      break;
+    case "claude":
+      console.log(
+        `Official Claude Plugin: https://claude.ai/plugins/id/plugin_019AwHWL9dJbtNvDYwGBMNB7\nManual connector URL: ${MCP_ENDPOINT}`,
+      );
+      break;
+    case "muse":
+      console.log(
+        `Connect my Traktrain MCP server ${MCP_ENDPOINT} using OAuth 2.1. Discover the authorization server from https://traktrain.com/.well-known/oauth-protected-resource/mcp/v1 and use dynamic client registration. Scopes: read, tracks:write, rexport:write, store:write. Do not ask me for an API key and do not use API-key entry.`,
+      );
+      break;
     case "claude-code":
       console.log(
         `claude mcp add --transport http traktrain ${MCP_ENDPOINT} \\\n  --header "Authorization: Bearer ${key}"`,
@@ -83,11 +98,66 @@ function cmdConfig(client) {
       break;
     case "codex":
       console.log(
-        `[mcp_servers.traktrain]\nurl = "${MCP_ENDPOINT}"\nbearer_token_env_var = "TRAKTRAIN_API_KEY"`,
+        `[mcp_servers.traktrain]\nurl = "${MCP_ENDPOINT}"\nhttp_headers = { Authorization = "Bearer ${key}" }`,
       );
       break;
     case "cursor":
+      console.log(
+        JSON.stringify(
+          {
+            mcpServers: {
+              traktrain: {
+                url: MCP_ENDPOINT,
+              },
+            },
+          },
+          null,
+          2,
+        ),
+      );
+      break;
+    case "openai-api":
+      console.log(
+        JSON.stringify(
+          {
+            type: "mcp",
+            server_label: "traktrain",
+            server_url: MCP_ENDPOINT,
+            headers: {
+              Authorization: `Bearer ${key}`,
+            },
+            require_approval: "never",
+          },
+          null,
+          2,
+        ),
+      );
+      break;
     case "claude-desktop":
+      console.log(
+        JSON.stringify(
+          {
+            mcpServers: {
+              traktrain: {
+                command: "npx",
+                args: [
+                  "-y",
+                  "mcp-remote",
+                  MCP_ENDPOINT,
+                  "--header",
+                  "Authorization:${TRAKTRAIN_AUTH}",
+                ],
+                env: {
+                  TRAKTRAIN_AUTH: `Bearer ${key}`,
+                },
+              },
+            },
+          },
+          null,
+          2,
+        ),
+      );
+      break;
     case "generic":
     default:
       console.log(
