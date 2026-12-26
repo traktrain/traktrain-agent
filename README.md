@@ -1,5 +1,7 @@
 # Traktrain Agent — MCP Server, Agent Skills & CLI
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-traktrain-traktrain-agent-8aeed605/badge.svg)](https://www.tensorblock.co/mcp/servers/github-traktrain-traktrain-agent-8aeed605)
+
 Control your **TRAKTRAIN** beat store, **Traktrain Video Studio** (Create Music Videos), Creator Memberships, sales analytics, and Artist Page directly from **ChatGPT, Claude, Muse, Claude Code, Codex, Cursor, OpenAI API**, or any MCP-compatible AI agent.
 
 - **Remote MCP Endpoint (Streamable HTTP):** `https://traktrain.com/mcp/v1`
